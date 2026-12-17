@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зимовий домашній SPA-ритуал — памʼятка для майстра · My Keratin Academy</title>
+<meta name="description" content="Памʼятка для майстрів My Keratin Academy: як підібрати клієнту набір домашнього догляду взимку.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800;900&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="bar"><h1>Зимовий домашній SPA-ритуал</h1><span class="st" id="st"></span>
+<button class="btn" id="edit" hidden>Редагувати</button><button class="btn" id="save" hidden disabled>Зберегти</button><button class="btn solid" id="pdf">Завантажити PDF</button></div>
+<div id="draftbar" class="draftbar" hidden>На цьому пристрої є незбережені зміни памʼятки — їх видно нижче. Натисніть «Зберегти», щоб вони зʼявилися на сайті, або <button class="linkbtn" id="discard">скасуйте їх</button>.</div>
+<div id="editor"></div>
+<div id="desk"><p style="padding:20px">Завантаження…</p></div>
+<div id="savebox" class="savebox" hidden role="dialog" aria-modal="true" aria-labelledby="sbt">
+  <div class="sb">
+    <h2 id="sbt">Зберегти зміни на сайті</h2>
+    <ol>
+      <li><button class="mini add" id="copy">1. Скопіювати дані</button></li>
+      <li><a class="mini add" href="https://github.com/mykeratin/mykeratin.github.io/edit/main/spa/data.json" target="_blank" rel="noopener">2. Відкрити файл на GitHub</a>
+        <p>На GitHub клацніть у текст файлу, виділіть усе (<b>Ctrl+A</b>, на Mac <b>⌘+A</b>), вставте скопійоване (<b>Ctrl+V</b> / <b>⌘+V</b>) і натисніть зелену кнопку <b>Commit changes</b>, потім ще раз <b>Commit changes</b>.</p></li>
+      <li><button class="mini add" id="done">3. Я зберегла на GitHub</button>
+        <p>Сайт оновиться за 1–2 хвилини. Поки ви не натиснули цю кнопку, зміни лишаються на цьому пристрої.</p></li>
+    </ol>
+    <details><summary>Дані, які копіюються</summary><textarea id="json" readonly rows="8"></textarea></details>
+    <button class="mini" id="close">Закрити</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
