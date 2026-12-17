@@ -4,7 +4,10 @@
 {
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const safe = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '').trim()) ? String(u).trim() : '';
+  // Посилання: лише https, без службових хвостів (fbclid, utm_… тощо).
+  const clean = u => { try { const x = new URL(String(u || '').trim()); [...x.searchParams.keys()].filter(k => /^(fbclid|gclid|igshid|yclid|mc_eid|utm_)/i.test(k)).forEach(k => x.searchParams.delete(k)); x.hash = ''; return x.href; } catch { return ''; } };
+  const safe = u => { const c = clean(u); return /^https:\/\/[^\s"'<>]+$/i.test(c) ? c : ''; };
+  const short = u => { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname === '/' ? '' : decodeURI(x.pathname)) + x.search; };
   const uid = () => Math.random().toString(36).slice(2, 9);
   const lines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
   const GH = 'https://github.com/mykeratin/mykeratin.github.io/edit/main/spa/data.json';
@@ -31,7 +34,7 @@
         <div><div class="n">02</div><p><b>Консультація.</b> Ви питаєте, що турбує, і пояснюєте, як доглядати вдома, щоб довше зберегти результат процедури.</p></div>
         <div><div class="n">03</div><p><b>Набір під запит.</b> Ви пропонуєте 2–3 засоби під стан волосся, з інструкцією і з урахуванням того, що є в наявності.</p></div>
       </div>
-      ${safe(data.shopUrl) ? `<div class="shop">Замовити засоби: <a href="${esc(safe(data.shopUrl))}" target="_blank" rel="noopener">${esc(safe(data.shopUrl).replace(/^https:\/\//, ''))}</a></div>` : ''}
+      ${safe(data.shopUrl) ? `<div class="shop">Замовити засоби: <a href="${esc(safe(data.shopUrl))}" target="_blank" rel="noopener">${esc(short(safe(data.shopUrl)))}</a></div>` : ''}
       <div class="foot">Підбір завжди залежить від запиту клієнта, стану волосся, інструкції виробника й наявності.</div>`;
   }
 
@@ -41,12 +44,12 @@
       <h2>Як провести<br>консультацію</h2>
       <div class="rule"></div>
       <div class="tag">Повідомлення клієнту — можна копіювати</div>
-      <div class="sticker">${lines(data.message).map(l => `<p>${esc(l)}</p>`).join('')}</div>
+      <div class="sticker">${lines(data.message).map(l => `<p>${esc(l)}</p>`).join('')}<a class="copybtn" href="https://mykeratin.github.io/spa/#copy" target="_blank" rel="noopener">Скопіювати повідомлення</a></div>
       <div style="height:9mm"></div>
       <div class="steps">
         <div class="step"><div class="n">1</div><h3>Вислухайте запит</h3><p>Попросіть назвати одну головну проблему. Набір під одну задачу клієнт використовуватиме охочіше, ніж «усе й одразу».</p></div>
         <div class="step"><div class="n">2</div><h3>Уточніть стан волосся</h3><ul class="check">${lines(data.questions).map(q => `<li>${esc(q)}</li>`).join('')}</ul></div>
-        <div class="step"><div class="n">3</div><h3>Оберіть варіант набору</h3><p>Знайдіть запит клієнта на наступній сторінці: ${data.sets.map(s => `<b>${esc(s.letter)}</b> — ${esc(s.title.toLowerCase())}`).join(', ')}.</p></div>
+        <div class="step"><div class="n">3</div><h3>Оберіть варіант набору</h3><p>Знайдіть запит клієнта на наступній сторінці:</p><ul class="letters">${data.sets.map(s => `<li><b>${esc(s.letter)}</b> — ${esc(s.title)}</li>`).join('')}</ul></div>
         <div class="step"><div class="n">4</div><h3>Перевірте й поясніть</h3><p>Перед тим як назвати ціну, перевірте наявність і сумісність засобів. Потім поясніть порядок використання <b>за інструкцією виробника</b>: що, в якому порядку, скільки тримати і як часто.</p></div>
       </div>`;
   }
@@ -59,7 +62,7 @@
       : `<div class="k">Засоби</div><div class="v muted">Ще не додано.</div>`;
     const price = [s.price && `<b>Ціна набору:</b> ${esc(s.price)}`, s.gift && `<b>Подарунок / знижка:</b> ${esc(s.gift)}`].filter(Boolean).join(' &nbsp;·&nbsp; ');
     return `<div class="set"><div><div class="letter">${esc(s.letter)}</div><h3>${esc(s.title)}</h3><div class="ask"><b>Запит:</b> ${esc(s.ask)}</div></div>
-      <div><div class="prod">${rows}</div>${s.check ? `<div class="box"><b>Перевірити</b>${esc(s.check)}</div>` : ''}${price ? `<div class="price">${price}</div>` : ''}</div></div>`;
+      <div><div class="prod">${rows}</div>${s.check ? `<div class="box"><b>Памʼятка для майстра</b> Щоб коректно запропонувати клієнту цей набір, перевірте: ${esc(s.check)}</div>` : ''}${price ? `<div class="price">${price}</div>` : ''}</div></div>`;
   }
 
   function ritual() {
@@ -88,16 +91,29 @@
   const prRow = p => `<div class="pr"><div class="nm"><b>${esc(p.name)}</b>${p.brand ? `<span class="muted">${esc(p.brand)}</span>` : ''}</div><div>${esc(p.volume)}</div>
     <div>${p.role ? `<b>${esc(p.role)}.</b> ` : ''}${esc(p.note)}${link(p.url)}</div><div class="sets">${setsOf(p).map(s => esc(s.letter)).join(' ') || '—'}</div></div>`;
 
+  const tip = (t, x) => `<div class="tip"><div class="tag">${t}</div><p>${x}</p></div>`;
+  const TIPS = {
+    consult: [tip('Порада', 'Пишіть особисто: з іменем клієнта і згадкою про його останню процедуру. Так повідомлення не виглядає розсилкою, і на нього частіше відповідають.')],
+    sets: [
+      tip('Якщо засобу немає', 'Запропонуйте засіб з тією ж роллю з цього набору або назвіть дату поповнення. Не замінюйте засіб іншим, не перевіривши інструкцію.'),
+      tip('Як говорити про ціну', 'Спершу поясніть, яку задачу вирішує набір і як ним користуватися вдома, а потім назвіть ціну набору цілком.'),
+      tip('Після покупки', 'Через 2–3 тижні напишіть клієнту й запитайте, чи все зрозуміло з порядком використання. Це гарний привід запросити на наступну процедуру.'),
+      tip('Один набір — одна задача', 'Не пропонуйте клієнту одразу кілька наборів. Оберіть один під головний запит, а інше можна додати пізніше.'),
+    ],
+    ritual: [tip('Порада', 'Надішліть клієнту фото засобів у тому порядку, в якому ними користуватися: шампунь → маска → захист.')],
+    list: [tip('Засобу немає в списку?', 'Перш ніж рекомендувати клієнту засіб, якого тут немає, уточніть у My Keratin наявність та інструкцію.')],
+  };
+
   function sections() {
     return [
       { cls: 'cover', html: cover() },
-      { html: consult() },
+      { html: consult(), tips: TIPS.consult },
       { head: `<div class="tag">Підбір</div><h2>Варіанти набору</h2><p class="small muted" style="margin-top:2mm">Засоби — з асортименту My Keratin. Це варіанти на вибір, а не обовʼязковий склад: беріть те, що підходить клієнту і є в наявності. Повний список — у кінці памʼятки.</p><div class="rule" style="margin:3.5mm 0 4mm"></div>`,
-        cont: `<div class="tag">Підбір · продовження</div>`, blocks: data.sets.map(setBlock) },
-      { html: ritual() },
+        cont: `<div class="tag">Підбір · продовження</div>`, blocks: data.sets.map(setBlock), tips: TIPS.sets, spread: true },
+      { html: ritual(), tips: TIPS.ritual },
       { head: `<div class="tag">Асортимент</div><h2>Увесь домашній догляд</h2><p class="small muted" style="margin:2mm 0 3mm">Літера — у який набір засіб найчастіше входить.</p>${prHead}`,
         cont: `<div class="tag">Увесь домашній догляд · продовження</div>${prHead}`,
-        blocks: data.products.length ? data.products.map(prRow) : [`<div class="empty">Засоби ще не додано.</div>`] },
+        blocks: data.products.length ? data.products.map(prRow) : [`<div class="empty">Засоби ще не додано.</div>`], tips: TIPS.list },
     ];
   }
 
@@ -109,18 +125,60 @@
       desk.appendChild(sh); return sh.querySelector('.body');
     };
     for (const s of sections()) {
-      let body = newPage(s.cls);
-      if (s.html) { body.innerHTML = s.html; continue; }
-      body.innerHTML = s.head; let placed = 0;
-      for (const b of s.blocks) {
-        const t = document.createElement('template'); t.innerHTML = b.trim(); const el = t.content.firstElementChild;
-        body.appendChild(el);
-        if (body.scrollHeight > body.clientHeight + 1 && placed) { el.remove(); body = newPage(s.cls); body.innerHTML = s.cont; body.appendChild(el); placed = 0; }
-        placed++;
+      let body = newPage(s.cls); const bodies = [body];
+      if (s.html) body.innerHTML = s.html;
+      else {
+        body.innerHTML = s.head; let placed = 0;
+        for (const b of s.blocks) {
+          const t = document.createElement('template'); t.innerHTML = b.trim(); const el = t.content.firstElementChild;
+          el.dataset.b = 1; body.appendChild(el);
+          if (body.scrollHeight > body.clientHeight + 1 && placed) { el.remove(); body = newPage(s.cls); bodies.push(body); body.innerHTML = s.cont; body.appendChild(el); placed = 0; }
+          placed++;
+        }
       }
+      fill(bodies, s);
     }
     [...desk.querySelectorAll('.pn')].forEach((e, i) => e.textContent = i + 1);
     fit();
+  }
+  // Кнопка «Скопіювати повідомлення»: на сторінці копіює, у PDF веде на сайт.
+  $('#desk').addEventListener('click', async e => {
+    const b = e.target.closest('.copybtn'); if (!b) return; e.preventDefault();
+    const text = lines(data.message).join('\n');
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch {} t.remove(); }
+    b.textContent = 'Скопійовано ✓'; setTimeout(() => b.textContent = 'Скопіювати повідомлення', 3000); toast('Повідомлення скопійовано. Вставте його в чат із клієнтом і замініть [імʼя].', 5000);
+  });
+  const showCopy = () => { const st = document.querySelector('.sticker'); if (!st) return; st.scrollIntoView({ block: 'center' }); st.classList.add('flash'); toast('Натисніть «Скопіювати повідомлення».', 5000); };
+
+  // Порожнє місце внизу аркуша: спершу поради, потім рівномірні відступи між наборами.
+  const MM = 3.7795;
+  const bottom = body => [...body.children].reduce((h, c) => (getComputedStyle(c).position === 'absolute' || c.matches('.tips, .notes')) ? h : Math.max(h, c.offsetTop + c.offsetHeight), 0);
+  const freeOf = body => { const w = body.querySelector(':scope > .tips'); return (w ? w.offsetTop - 5 * MM : body.clientHeight) - bottom(body); };
+  function fill(bodies, s) {
+    if (s.cls === 'cover') return;
+    const tips = [...(s.tips || [])];
+    bodies.forEach((body, k) => {
+      const last = k === bodies.length - 1;
+      if (freeOf(body) > 34 * MM && tips.length) {
+        const wrap = document.createElement('div'); wrap.className = 'tips'; body.appendChild(wrap);
+        while (tips.length) {
+          const t = document.createElement('template'); t.innerHTML = tips[0]; const el = t.content.firstElementChild;
+          wrap.appendChild(el);
+          if (body.scrollHeight > body.clientHeight + 1 || freeOf(body) < 0) { el.remove(); break; }
+          tips.shift();
+          if (freeOf(body) < 30 * MM) break;
+        }
+        if (!wrap.children.length) wrap.remove();
+      }
+      if (s.spread && !last) {
+        const bs = [...body.querySelectorAll(':scope > [data-b]')].slice(1), f = freeOf(body);
+        if (bs.length && f > 4 * MM) bs.forEach(x => x.style.marginTop = Math.min(f / bs.length, 22 * MM) + 'px');
+      } else if (freeOf(body) > 22 * MM) {
+        const n = document.createElement('div'); n.className = 'notes'; n.innerHTML = '<div class="tag">Нотатки</div>' + '<i></i>'.repeat(30);
+        const w = body.querySelector(':scope > .tips'); body.insertBefore(n, w);
+      }
+    });
   }
   function fit() {
     const w = $('#desk').clientWidth - 24, a4 = 793.7;
@@ -159,7 +217,7 @@
       <div class="ed"><div class="head-row"><h2>Набори</h2><button class="mini add" data-act="addSet">+ Додати набір</button></div>
         ${data.sets.map((s, i) => `<div class="item"><div class="grid">
           ${fld('Літера', `sets.${i}.letter`, s.letter)}${fld('Назва', `sets.${i}.title`, s.title)}
-          ${fld('Запит клієнта', `sets.${i}.ask`, s.ask, 'input', true)}${fld('Що перевірити', `sets.${i}.check`, s.check, 'input', true)}
+          ${fld('Запит клієнта', `sets.${i}.ask`, s.ask, 'input', true)}${fld('Що перевірити перед пропозицією', `sets.${i}.check`, s.check, 'input', true)}
           ${fld('Ціна набору для клієнта (необовʼязково)', `sets.${i}.price`, s.price)}${fld('Подарунок / знижка — після затвердження', `sets.${i}.gift`, s.gift)}
         </div><div class="row"><button class="mini del" data-act="delSet" data-i="${i}">Видалити набір</button></div></div>`).join('')}
       </div>`;
@@ -225,7 +283,7 @@
     if (!window.html2canvas || !window.jspdf) { toast('Не вдалося завантажити модуль PDF. Перевірте інтернет і оновіть сторінку.', 6000); return; }
     const btn = $('#pdf'); btn.disabled = true;
     try {
-      document.body.classList.add('exporting'); await document.fonts.ready;
+      document.body.classList.add('exporting'); document.querySelectorAll('.copybtn').forEach(x => x.textContent = 'Скопіювати повідомлення'); document.querySelectorAll('.flash').forEach(x => x.classList.remove('flash')); await document.fonts.ready;
       const pdf = new jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
       const pages = [...document.querySelectorAll('.page')];
       for (let i = 0; i < pages.length; i++) {
@@ -258,7 +316,8 @@
     $('#edit').hidden = !want;
     if (dirty) { $('#save').hidden = false; $('#save').disabled = false; $('#st').textContent = 'Є незбережені зміни — натисніть «Зберегти»'; }
     if (location.hash === '#edit') openEditor(true);
+    if (location.hash === '#copy') setTimeout(showCopy, 300);
   }
-  addEventListener('hashchange', () => { if (location.hash === '#edit') { $('#edit').hidden = false; openEditor(true); } });
+  addEventListener('hashchange', () => { if (location.hash === '#edit') { $('#edit').hidden = false; openEditor(true); } if (location.hash === '#copy') showCopy(); });
   boot();
 }

@@ -44,7 +44,7 @@ textarea { min-height: 70px; resize: vertical; }
 .page { width: 210mm; height: 297mm; transform: scale(var(--s)); transform-origin: 0 0; background: var(--beige); color: var(--deep);
   padding: 16mm 16mm 13mm; display: flex; flex-direction: column; position: relative; overflow: hidden; font-size: 9.6pt; line-height: 1.45; color-scheme: light; }
 .exporting .sheet { width: 210mm; height: 297mm; } .exporting .page { transform: none; }
-.page .body { flex: 1; overflow: hidden; position: relative; }
+.page .body { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
 .page p { margin: 0 0 2.4mm; }
 .page h2 { margin: 0; font-weight: 900; text-transform: uppercase; font-size: 19pt; line-height: 1.1; color: var(--green); }
 .page h3 { margin: 0; font-weight: 900; text-transform: uppercase; font-size: 10.5pt; line-height: 1.2; color: var(--green); }
@@ -65,7 +65,7 @@ textarea { min-height: 70px; resize: vertical; }
 .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; }
 .why .n { font-weight: 900; font-size: 26pt; color: var(--olive); line-height: 1; }
 .why p { margin-top: 2.5mm; }
-.cover .foot { margin-top: auto; font-size: 8.6pt; opacity: .75; }
+.cover .foot { margin-top: 3mm; font-size: 8.6pt; opacity: .75; }
 .cover .shop { margin-top: 6mm; font-size: 9pt; } .cover .shop a { color: var(--olive); font-weight: 600; }
 .cover .big { opacity: .1; font-size: 250pt; top: auto; bottom: -22mm; right: -10mm; }
 
@@ -126,3 +126,21 @@ ul.check li::before { content: ""; position: absolute; left: 0; top: .9mm; width
 .sb a.mini { display: inline-flex; align-items: center; text-decoration: none; }
 .sb textarea { margin-top: 8px; font-size: 13px; }
 .sb details { margin-bottom: 14px; font-size: 14px; }
+
+/* Поради, що заповнюють порожнє місце аркуша */
+.page .tips { margin-top: auto; padding-top: 5mm; display: grid; gap: 3mm; }
+.tip { background: var(--paper); border: .3mm solid var(--line); border-left: 1.2mm solid var(--olive); padding: 3.5mm 4.5mm; }
+.tip p { margin: 0; font-size: 9pt; }
+.tip .tag { margin-bottom: 1.2mm; }
+.cover .body { display: flex; }
+
+.page .notes { flex: 1; margin-top: 6mm; min-height: 14mm; border-top: .6mm solid var(--green); padding-top: 2mm; overflow: hidden; }
+.page .notes i { display: block; height: 8mm; border-bottom: .25mm solid var(--line); }
+.page .notes + .tips { margin-top: 0; }
+
+.page ul.letters { list-style: none; padding: 0; margin: 0; }
+.page ul.letters li { margin-bottom: 1mm; }
+.page ul.letters b { display: inline-block; min-width: 5mm; color: var(--green); font-weight: 900; }
+
+.copybtn { display: inline-block; margin-top: 3.5mm; padding: 2mm 4.5mm; background: var(--green); color: var(--beige); font-weight: 800; font-size: 8.4pt; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.sticker.flash { outline: 1mm solid var(--olive); outline-offset: 2mm; }
